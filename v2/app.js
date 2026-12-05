@@ -45,18 +45,27 @@ const IMAGE_PROVIDER = {
       '?width=768&height=768&seed=' + seed + '&nologo=true';
   },
   async generate(prompt) {
-    const seed = Math.floor(Math.random() * 1000000);
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 60000);
     try {
-      const r = await fetch(this.buildUrl(prompt, seed), { signal: ctrl.signal, cache: 'no-store' });
-      if (!r.ok) {
-        const err = new Error('imgfail');
-        err.status = r.status;
-        err.retry = parseInt(r.headers.get('Retry-After') || '0', 10);
-        throw err;
+      let lastErr = null;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const seed = Math.floor(Math.random() * 1000000);
+        try {
+          const r = await fetch(this.buildUrl(prompt, seed), { signal: ctrl.signal, cache: 'no-store' });
+          if (r.ok) return await r.blob();
+          const err = new Error('imgfail');
+          err.status = r.status;
+          err.retry = parseInt(r.headers.get('Retry-After') || '0', 10);
+          lastErr = err;
+          if (r.status === 402) throw err;
+        } catch (e) {
+          if (e.name === 'AbortError' || e.status === 402) throw e;
+          lastErr = e;
+        }
+        if (attempt === 0) await new Promise(res => setTimeout(res, 2500));
       }
-      return await r.blob();
+      throw lastErr || new Error('imgfail');
     } finally { clearTimeout(timer); }
   }
 };
