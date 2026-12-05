@@ -7,6 +7,13 @@
 <meta property="og:title" content="Aden Ai">
 <meta property="og:description" content="أدوات الفيديو">
 <link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Aden Ai">
 </head>
 <body>
 <header class="top">
@@ -31,6 +38,14 @@
     <button data-tab="subs">ترجمة</button>
     <button data-tab="chat">شات</button>
   </nav>
+
+  <section class="card installbar" id="install-card">
+    <button id="install-close" aria-label="قفل">×</button>
+    <b class="installtitle">ثبّت Aden Ai على الموبايل</b>
+    <p class="note">أندرويد (كروم): افتح القائمة (الثلاث نقط فوق) واختار «إضافة إلى الشاشة الرئيسية».</p>
+    <p class="note">آيفون (سفاري): زرار المشاركة، وبعدين «إضافة إلى الشاشة الرئيسية».</p>
+    <button id="install-btn" class="gold hidden">ثبّت الآن</button>
+  </section>
 
   <section id="tab-trim" class="card tab">
     <h2>قص مقطع</h2>

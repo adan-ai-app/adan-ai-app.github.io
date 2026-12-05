@@ -2,14 +2,15 @@
 const CODES = ['ADAN-2026', 'HEKAYAT', 'DEEB-VIP'];
 const $ = s => document.querySelector(s);
 const enter = () => { $('#gate').classList.add('hidden'); $('#app').classList.remove('hidden'); $('#logout').classList.remove('hidden'); };
-if (sessionStorage.getItem('adan_ok')) enter();
+const savedOk = localStorage.getItem('adan_ok') || sessionStorage.getItem('adan_ok');
+if (savedOk) { localStorage.setItem('adan_ok', '1'); enter(); }
 $('#enter').onclick = () => {
   const c = $('#code').value.trim().toUpperCase();
-  if (CODES.includes(c)) { sessionStorage.setItem('adan_ok', '1'); enter(); }
+  if (CODES.includes(c)) { localStorage.setItem('adan_ok', '1'); enter(); }
   else $('#gate-err').textContent = 'الكود غلط.';
 };
 $('#code').addEventListener('keydown', e => { if (e.key === 'Enter') $('#enter').click(); });
-$('#logout').onclick = () => { sessionStorage.removeItem('adan_ok'); location.reload(); };
+$('#logout').onclick = () => { localStorage.removeItem('adan_ok'); sessionStorage.removeItem('adan_ok'); location.reload(); };
 
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
@@ -136,4 +137,37 @@ document.querySelectorAll('.run').forEach(btn => btn.onclick = async () => {
     console.error(e);
   } finally { all.forEach(b => b.disabled = false); }
 });
+
+// ---- تثبيت التطبيق على الموبايل ----
+const installCard = $('#install-card');
+const installBtn = $('#install-btn');
+const isStandalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+if (installCard) {
+  if (isStandalone || localStorage.getItem('adan_install_hide')) installCard.classList.add('hidden');
+  const close = $('#install-close');
+  if (close) close.onclick = () => { installCard.classList.add('hidden'); localStorage.setItem('adan_install_hide', '1'); };
+}
+let deferredInstall = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredInstall = e;
+  if (installBtn) installBtn.classList.remove('hidden');
+});
+if (installBtn) installBtn.onclick = async () => {
+  if (!deferredInstall) return;
+  installBtn.disabled = true;
+  try { deferredInstall.prompt(); await deferredInstall.userChoice; } catch (err) {}
+  deferredInstall = null;
+  installBtn.classList.add('hidden');
+  installBtn.disabled = false;
+};
+window.addEventListener('appinstalled', () => {
+  if (installCard) installCard.classList.add('hidden');
+  localStorage.setItem('adan_install_hide', '1');
+});
+
+// ---- service worker ----
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}
 })();
