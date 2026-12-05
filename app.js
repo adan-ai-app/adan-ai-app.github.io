@@ -21,6 +21,12 @@ function addMsg(cls, text) {
   log.scrollTop = log.scrollHeight;
   return d;
 }
+function escHtml(s) { return s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])); }
+function md(s) {
+  return escHtml(s)
+    .replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>')
+    .replace(/`([^`\n]+)`/g, '<code>$1</code>');
+}
 function errText(j) {
   if (j.error === 'limit') return j.scope === 'user'
     ? ('وصلت لحد الرسايل النهاردة (الحد: ' + (j.max || 30) + '). جرّب تاني بكرة.')
@@ -51,7 +57,7 @@ async function sendChat(text, image) {
     const payload = { device: DEVICE, messages: chatHist.slice(-8) };
     const r = await fetch(CHAT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
     const j = await r.json();
-    if (j.text) { wait.textContent = j.text; chatHist.push({ role: 'model', text: j.text }); }
+    if (j.text) { wait.innerHTML = md(j.text); chatHist.push({ role: 'model', text: j.text }); }
     else { chatHist.pop(); wait.className = 'msg bot bad'; wait.textContent = errText(j); }
   } catch (e) {
     chatHist.pop(); wait.className = 'msg bot bad'; wait.textContent = 'مفيش اتصال بالخدمة. جرّب تاني.';

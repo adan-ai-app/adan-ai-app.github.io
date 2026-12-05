@@ -1,4 +1,4 @@
-const CACHE = 'aden-shell-v5';
+const CACHE = 'aden-shell-v6';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'manifest.json',
   'icons/icon-192.png', 'icons/icon-512.png', 'fonts/naskh-bold.ttf',
   'vendor/ffmpeg.js', 'vendor/util.js'];
@@ -27,6 +27,17 @@ self.addEventListener('fetch', e => {
         caches.open(CACHE).then(c => c.put('index.html', cp)).catch(() => {});
         return r;
       }).catch(() => caches.match('index.html').then(r => r || caches.match('./')))
+    );
+    return;
+  }
+
+  const netFirst = /\.(css|js)$/.test(url.pathname) || url.pathname.endsWith('/');
+  if (netFirst) {
+    e.respondWith(
+      fetch(req).then(r => {
+        if (r && r.ok) { const cp = r.clone(); caches.open(CACHE).then(c => c.put(req, cp)).catch(() => {}); }
+        return r;
+      }).catch(() => caches.match(req))
     );
     return;
   }
