@@ -1,16 +1,26 @@
 (() => {
-const CODES = ['ADAN-2026', 'HEKAYAT', 'DEEB-VIP'];
 const $ = s => document.querySelector(s);
 const enter = () => { $('#gate').classList.add('hidden'); $('#app').classList.remove('hidden'); $('#logout').classList.remove('hidden'); };
-const savedOk = localStorage.getItem('adan_ok') || sessionStorage.getItem('adan_ok');
-if (savedOk) { localStorage.setItem('adan_ok', '1'); enter(); }
-$('#enter').onclick = () => {
+const savedCode = localStorage.getItem('adan_code') || '';
+if (localStorage.getItem('adan_ok') && savedCode) enter();
+async function checkCode() {
   const c = $('#code').value.trim().toUpperCase();
-  if (CODES.includes(c)) { localStorage.setItem('adan_ok', '1'); enter(); }
-  else $('#gate-err').textContent = 'الكود غلط.';
-};
+  const err = $('#gate-err');
+  if (!c) { err.textContent = 'اكتب الكود الأول.'; return; }
+  $('#enter').disabled = true;
+  err.textContent = 'بنتأكد من الكود...';
+  try {
+    const r = await fetch(CHAT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'check', code: c }) });
+    const j = await r.json();
+    if (j.ok) { localStorage.setItem('adan_code', c); localStorage.setItem('adan_ok', '1'); err.textContent = ''; enter(); }
+    else if (j.error === 'badcode') err.textContent = 'الكود غلط أو مش متفعّل.';
+    else err.textContent = 'مش قادر أتأكد من الكود دلوقتي. جرّب تاني.';
+  } catch (e) { err.textContent = 'مفيش اتصال بالخدمة. جرّب تاني.'; }
+  $('#enter').disabled = false;
+}
+$('#enter').onclick = checkCode;
 $('#code').addEventListener('keydown', e => { if (e.key === 'Enter') $('#enter').click(); });
-$('#logout').onclick = () => { localStorage.removeItem('adan_ok'); sessionStorage.removeItem('adan_ok'); location.reload(); };
+$('#logout').onclick = () => { localStorage.removeItem('adan_ok'); localStorage.removeItem('adan_code'); sessionStorage.removeItem('adan_ok'); location.reload(); };
 
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
@@ -29,10 +39,16 @@ async function sendChat() {
   const wait = addMsg('bot', '...');
   $('#chat-send').disabled = true;
   try {
-    const r = await fetch(CHAT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ messages: chatHist.slice(-12) }) });
+    const r = await fetch(CHAT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ code: localStorage.getItem('adan_code') || '', messages: chatHist.slice(-12) }) });
     const j = await r.json();
     if (j.text) { wait.textContent = j.text; chatHist.push({ role: 'model', text: j.text }); }
-    else { chatHist.pop(); wait.className = 'msg bot err'; wait.textContent = j.error === 'limit' ? 'الحد اليومي خلص. جرّب بكرة.' : (j.code === 429 || j.code === 503) ? 'الشغل زحمة دلوقتي. استنى دقيقة وجرّب تاني.' : 'حصلت مشكلة. جرّب تاني.'; }
+    else {
+      chatHist.pop(); wait.className = 'msg bot err';
+      if (j.error === 'badcode') wait.textContent = 'الكود مش مقبول. اعمل خروج وادخل بكود صح.';
+      else if (j.error === 'limit') wait.textContent = j.scope === 'user' ? ('خلصت حصتك النهاردة (' + (j.max || 30) + ' رسالة). جرّب تاني بكرة.') : 'الشات وصل لحدّه النهاردة. جرّب تاني بكرة.';
+      else if (j.code === 429 || j.code === 503) wait.textContent = 'الشغل زحمة دلوقتي. استنى دقيقة وجرّب تاني.';
+      else wait.textContent = 'حصلت مشكلة. جرّب تاني.';
+    }
   } catch (e) { chatHist.pop(); wait.className = 'msg bot err'; wait.textContent = 'مفيش اتصال بالخدمة. جرّب تاني.'; }
   $('#chat-send').disabled = false;
 }
