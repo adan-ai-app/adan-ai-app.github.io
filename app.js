@@ -45,7 +45,7 @@ async function sendChat() {
     else {
       chatHist.pop(); wait.className = 'msg bot err';
       if (j.error === 'badcode') wait.textContent = 'الكود مش مقبول. اعمل خروج وادخل بكود صح.';
-      else if (j.error === 'limit') wait.textContent = j.scope === 'user' ? ('خلصت حصتك النهاردة (' + (j.max || 30) + ' رسالة). جرّب تاني بكرة.') : 'الشات وصل لحدّه النهاردة. جرّب تاني بكرة.';
+      else if (j.error === 'limit') wait.textContent = j.scope === 'user' ? ('وصلت لحد الرسايل النهاردة (الحد: ' + (j.max || 30) + '). جرّب تاني بكرة.') : 'الشات وصل لحدّه النهاردة. جرّب تاني بكرة.';
       else if (j.code === 429 || j.code === 503) wait.textContent = 'الشغل زحمة دلوقتي. استنى دقيقة وجرّب تاني.';
       else wait.textContent = 'حصلت مشكلة. جرّب تاني.';
     }
