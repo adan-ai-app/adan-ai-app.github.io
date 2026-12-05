@@ -1,5 +1,5 @@
-const CACHE = 'aden-v2-shell-4';
-const SHELL = ['./', 'index.html', 'style.css?b=5', 'app.js?b=5', 'manifest.json',
+const CACHE = 'aden-v2-shell-5';
+const SHELL = ['./', 'index.html', 'style.css?b=6', 'app.js?b=6', 'manifest.json',
   'icons/icon-v8-192.png', 'icons/icon-v8-512.png', 'fonts/naskh-bold.ttf',
   'vendor/ffmpeg.js', 'vendor/util.js'];
 

@@ -96,7 +96,7 @@ async function toEnglishPrompt(t) {
     });
     const j = await r.json();
     let p = String(j.text || '').trim();
-    p = p.split('\n')[0].replace(/^[\s"\'-•]+|[\s"]+$/g, '').slice(0, 300);
+    p = p.split('\n')[0].replace(/^[\s"']+|[\s"]+$/g, '').slice(0, 300);
     return p || t;
   } catch (e) { return t; }
 }
