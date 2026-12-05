@@ -291,6 +291,13 @@ document.querySelectorAll('.run').forEach(btn => btn.onclick = async () => {
 
 // ---- service worker ----
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').then(r => r.update().catch(() => {})).catch(() => {});
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (sessionStorage.getItem('aden_reloaded')) return;
+      sessionStorage.setItem('aden_reloaded', '1');
+      location.reload();
+    });
+  });
 }
 })();
