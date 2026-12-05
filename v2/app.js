@@ -78,6 +78,20 @@ function imgErrText(e) {
   return 'مش قادر أولّد الصورة دلوقتي. جرّب تاني بعد شوية.';
 }
 
+async function toEnglishPrompt(t) {
+  try {
+    const r = await fetch(CHAT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ device: DEVICE, messages: [{ role: 'user', text: 'اكتب وصف إنجليزي قصير في سطر واحد لتوليد صورة عن الطلب ده، الوصف بس من غير أي مقدمات أو شرح: ' + t }] })
+    });
+    const j = await r.json();
+    let p = String(j.text || '').trim();
+    p = p.split('\n')[0].replace(/^[\s"\'-•]+|[\s"]+$/g, '').slice(0, 300);
+    return p || t;
+  } catch (e) { return t; }
+}
+
 async function sendImagePrompt(t) {
   const ta = $('#chat-in');
   addMsg('user', t);
@@ -87,7 +101,8 @@ async function sendImagePrompt(t) {
   box.innerHTML = '<div class="genload"><span class="spin"></span> بجهّز الصورة…</div>';
   $('#chat-send').disabled = true;
   try {
-    const blob = await IMAGE_PROVIDER.generate(t);
+    const prompt = await toEnglishPrompt(t);
+    const blob = await IMAGE_PROVIDER.generate(prompt);
     const url = URL.createObjectURL(blob);
     box.innerHTML = '';
     const im = document.createElement('img');
