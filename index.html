@@ -63,7 +63,7 @@
 
     <section id="tab-trim" class="card tab">
       <h2>قص مقطع</h2>
-      <label>الفيديو <input type="file" id="trim-file" accept="video/*"></label>
+      <div class="field"><span class="flabel">الفيديو</span><label class="filepick" for="trim-file"><span class="filebtn">اختار فيديو</span><span class="fname" id="name-trim-file">مافيش ملف</span></label><input type="file" id="trim-file" accept="video/*" class="sr"></div>
       <div class="row">
         <label>من (ثواني) <input type="number" id="trim-start" min="0" step="0.1" value="0" dir="ltr"></label>
         <label>إلى (ثواني) <input type="number" id="trim-end" min="0" step="0.1" value="5" dir="ltr"></label>
@@ -73,7 +73,7 @@
 
     <section id="tab-vertical" class="card tab hidden">
       <h2>نسخة عمودية 1080×1920</h2>
-      <label>الفيديو <input type="file" id="vert-file" accept="video/*"></label>
+      <div class="field"><span class="flabel">الفيديو</span><label class="filepick" for="vert-file"><span class="filebtn">اختار فيديو</span><span class="fname" id="name-vert-file">مافيش ملف</span></label><input type="file" id="vert-file" accept="video/*" class="sr"></div>
       <label>الخلفية
         <select id="vert-bg"><option value="black">أسود</option><option value="blur">فيديو مموّه</option></select>
       </label>
@@ -82,7 +82,7 @@
 
     <section id="tab-merge" class="card tab hidden">
       <h2>دمج مقاطع</h2>
-      <label>المقاطع بالترتيب <input type="file" id="merge-files" accept="video/*" multiple></label>
+      <div class="field"><span class="flabel">المقاطع بالترتيب</span><label class="filepick" for="merge-files"><span class="filebtn">اختار فيديوهات</span><span class="fname" id="name-merge-files">مافيش ملف</span></label><input type="file" id="merge-files" accept="video/*" multiple class="sr"></div>
       <ol id="merge-list" class="muted"></ol>
       <p class="muted">المقاطع بتتوحد على 1280×720 وبعدين بتتدمج.</p>
       <button class="gold run" data-run="merge" type="button">ادمج وصدّر</button>
@@ -90,8 +90,8 @@
 
     <section id="tab-subs" class="card tab hidden">
       <h2>حرق ترجمة SRT</h2>
-      <label>الفيديو <input type="file" id="subs-video" accept="video/*"></label>
-      <label>ملف الترجمة (.srt) <input type="file" id="subs-file" accept=".srt,text/plain"></label>
+      <div class="field"><span class="flabel">الفيديو</span><label class="filepick" for="subs-video"><span class="filebtn">اختار فيديو</span><span class="fname" id="name-subs-video">مافيش ملف</span></label><input type="file" id="subs-video" accept="video/*" class="sr"></div>
+      <div class="field"><span class="flabel">ملف الترجمة (.srt)</span><label class="filepick" for="subs-file"><span class="filebtn">اختار ملف الترجمة</span><span class="fname" id="name-subs-file">مافيش ملف</span></label><input type="file" id="subs-file" accept=".srt,text/plain" class="sr"></div>
       <label>حجم الخط <input type="number" id="subs-size" value="22" min="10" max="60" dir="ltr"></label>
       <button class="gold run" data-run="subs" type="button">احرق الترجمة وصدّر</button>
     </section>

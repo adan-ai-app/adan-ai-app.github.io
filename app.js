@@ -137,6 +137,14 @@ function openTools() { tools.classList.remove('hidden'); }
 function closeTools() { tools.classList.add('hidden'); }
 $('#tools-close').onclick = closeTools;
 $('#tools-btn').onclick = openTools;
+[['trim-file','name-trim-file'],['vert-file','name-vert-file'],['merge-files','name-merge-files'],['subs-video','name-subs-video'],['subs-file','name-subs-file']].forEach(pair => {
+  const inp = $('#' + pair[0]), out = $('#' + pair[1]);
+  if (!inp || !out) return;
+  inp.addEventListener('change', () => {
+    const fs = [...(inp.files || [])];
+    out.textContent = fs.length ? (fs.length > 1 ? (fs.length + ' ملفات') : fs[0].name) : 'مافيش ملف';
+  });
+});
 tools.addEventListener('click', e => { if (e.target === tools) closeTools(); });
 function loadVideo(file) {
   ['#trim-file', '#vert-file', '#subs-video', '#merge-files'].forEach(sel => {
