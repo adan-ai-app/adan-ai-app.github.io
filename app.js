@@ -1,59 +1,179 @@
 (() => {
 const $ = s => document.querySelector(s);
-const enter = () => { $('#gate').classList.add('hidden'); $('#app').classList.remove('hidden'); $('#logout').classList.remove('hidden'); };
-const savedCode = localStorage.getItem('adan_code') || '';
-if (localStorage.getItem('adan_ok') && savedCode) enter();
-async function checkCode() {
-  const c = $('#code').value.trim().toUpperCase();
-  const err = $('#gate-err');
-  if (!c) { err.textContent = 'اكتب الكود الأول.'; return; }
-  $('#enter').disabled = true;
-  err.textContent = 'بنتأكد من الكود...';
-  try {
-    const r = await fetch(CHAT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'check', code: c }) });
-    const j = await r.json();
-    if (j.ok) { localStorage.setItem('adan_code', c); localStorage.setItem('adan_ok', '1'); err.textContent = ''; enter(); }
-    else if (j.error === 'badcode') err.textContent = 'الكود غلط أو مش متفعّل.';
-    else err.textContent = 'مش قادر أتأكد من الكود دلوقتي. جرّب تاني.';
-  } catch (e) { err.textContent = 'مفيش اتصال بالخدمة. جرّب تاني.'; }
-  $('#enter').disabled = false;
-}
-$('#enter').onclick = checkCode;
-$('#code').addEventListener('keydown', e => { if (e.key === 'Enter') $('#enter').click(); });
-$('#logout').onclick = () => { localStorage.removeItem('adan_ok'); localStorage.removeItem('adan_code'); sessionStorage.removeItem('adan_ok'); location.reload(); };
-
-document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
-  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('hidden', t.id !== 'tab-' + b.dataset.tab));
-  $('#video-status').classList.toggle('hidden', b.dataset.tab === 'chat');
-});
-
 const CHAT_URL = 'https://script.google.com/macros/s/AKfycbwJL47PynuP63GAlnBoMxd2bMqZD070L074k-ZgXKgaIdVlriKF8OdTbOR0ZbGl9xSK/exec';
+
+// ---------- معرّف الجهاز ----------
+function makeId() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return 'dev-' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+}
+let DEVICE = localStorage.getItem('aden_dev');
+if (!DEVICE) { DEVICE = makeId(); localStorage.setItem('aden_dev', DEVICE); }
+
+// ---------- الشات ----------
 const chatHist = [];
-const addMsg = (cls, text) => { const d = document.createElement('div'); d.className = 'msg ' + cls; d.textContent = text; $('#chat-log').appendChild(d); $('#chat-log').scrollTop = 1e9; return d; };
-async function sendChat() {
-  const t = $('#chat-in').value.trim();
-  if (!t || $('#chat-send').disabled) return;
-  $('#chat-in').value = '';
-  addMsg('user', t); chatHist.push({ role: 'user', text: t });
+const log = $('#chat-log');
+function addMsg(cls, text) {
+  const d = document.createElement('div');
+  d.className = 'msg ' + cls;
+  if (text) d.textContent = text;
+  log.appendChild(d);
+  log.scrollTop = log.scrollHeight;
+  return d;
+}
+function errText(j) {
+  if (j.error === 'limit') return j.scope === 'user'
+    ? ('وصلت لحد الرسايل النهاردة (الحد: ' + (j.max || 30) + '). جرّب تاني بكرة.')
+    : 'الشات وصل لحدّه النهاردة. جرّب تاني بكرة.';
+  if (j.code === 429 || j.code === 503) return 'الشغل زحمة دلوقتي. استنى دقيقة وجرّب تاني.';
+  if (j.error === 'big') return 'الصورة كبيرة. جرّب صورة أصغر.';
+  return 'حصلت مشكلة. جرّب تاني.';
+}
+async function sendChat(text, image) {
+  if ($('#chat-send').disabled) return;
+  const t = (text || '').trim();
+  if (!t && !image) return;
+  const bubble = addMsg('user', t);
+  const entry = { role: 'user', text: t };
+  if (image) {
+    const im = document.createElement('img');
+    im.src = image.preview;
+    im.className = 'shot';
+    bubble.appendChild(im);
+    entry.image = { mime: image.mime, data: image.data };
+  }
+  chatHist.push(entry);
+  const ta = $('#chat-in');
+  ta.value = ''; grow();
   const wait = addMsg('bot', '...');
   $('#chat-send').disabled = true;
   try {
-    const r = await fetch(CHAT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ code: localStorage.getItem('adan_code') || '', messages: chatHist.slice(-12) }) });
+    const payload = { device: DEVICE, messages: chatHist.slice(-8) };
+    const r = await fetch(CHAT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
     const j = await r.json();
     if (j.text) { wait.textContent = j.text; chatHist.push({ role: 'model', text: j.text }); }
-    else {
-      chatHist.pop(); wait.className = 'msg bot err';
-      if (j.error === 'badcode') wait.textContent = 'الكود مش مقبول. اعمل خروج وادخل بكود صح.';
-      else if (j.error === 'limit') wait.textContent = j.scope === 'user' ? ('وصلت لحد الرسايل النهاردة (الحد: ' + (j.max || 30) + '). جرّب تاني بكرة.') : 'الشات وصل لحدّه النهاردة. جرّب تاني بكرة.';
-      else if (j.code === 429 || j.code === 503) wait.textContent = 'الشغل زحمة دلوقتي. استنى دقيقة وجرّب تاني.';
-      else wait.textContent = 'حصلت مشكلة. جرّب تاني.';
-    }
-  } catch (e) { chatHist.pop(); wait.className = 'msg bot err'; wait.textContent = 'مفيش اتصال بالخدمة. جرّب تاني.'; }
+    else { chatHist.pop(); wait.className = 'msg bot bad'; wait.textContent = errText(j); }
+  } catch (e) {
+    chatHist.pop(); wait.className = 'msg bot bad'; wait.textContent = 'مفيش اتصال بالخدمة. جرّب تاني.';
+  }
   $('#chat-send').disabled = false;
+  log.scrollTop = log.scrollHeight;
 }
-$('#chat-send').onclick = sendChat;
-$('#chat-in').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); } });
+const ta = $('#chat-in');
+function grow() { ta.style.height = 'auto'; ta.style.height = Math.min(120, ta.scrollHeight) + 'px'; }
+ta.addEventListener('input', grow);
+ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(ta.value); } });
+$('#composer').addEventListener('submit', e => { e.preventDefault(); sendChat(ta.value); });
+
+// ---------- الشيت ----------
+const sheet = $('#sheet');
+function openSheet() { sheet.classList.remove('hidden'); }
+function closeSheet() { sheet.classList.add('hidden'); }
+$('#attach-btn').onclick = openSheet;
+$('#sheet-close').onclick = closeSheet;
+sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });
+
+// ---------- الصور ----------
+function shrink(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const max = 1024;
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const w = Math.round(img.width * k), h = Math.round(img.height * k);
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      const dataUrl = c.toDataURL('image/jpeg', 0.8);
+      URL.revokeObjectURL(url);
+      resolve({ mime: 'image/jpeg', data: dataUrl.split(',')[1], preview: dataUrl });
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image')); };
+    img.src = url;
+  });
+}
+$('#img-input').onchange = async e => {
+  const f = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  closeSheet();
+  try {
+    const img = await shrink(f);
+    if (img.data.length > 4 * 1024 * 1024) { addMsg('bot bad', 'الصورة كبيرة. جرّب صورة أصغر.'); return; }
+    sendChat(ta.value, img);
+  } catch (err) { addMsg('bot bad', 'مش قادر أقرا الصورة دي. جرّب صورة تانية.'); }
+};
+
+// ---------- الفيديو ----------
+let lastVideo = null;
+$('#vid-input').onchange = e => {
+  const f = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  closeSheet();
+  lastVideo = f;
+  const url = URL.createObjectURL(f);
+  const b = addMsg('user');
+  const v = document.createElement('video');
+  v.src = url; v.controls = true; v.playsInline = true; v.className = 'preview';
+  b.appendChild(v);
+  const row = document.createElement('div');
+  row.className = 'chips';
+  const t1 = document.createElement('button');
+  t1.className = 'chip'; t1.textContent = 'أدوات الفيديو';
+  t1.onclick = () => { loadVideo(f); openTools(); };
+  const t2 = document.createElement('button');
+  t2.className = 'chip'; t2.textContent = 'شات عن الفيديو';
+  t2.onclick = () => { ta.value = 'عندي فيديو عايز أعمل عليه شغل. إيه أحسن حاجة أعملها؟'; ta.focus(); grow(); };
+  row.appendChild(t1); row.appendChild(t2);
+  b.appendChild(row);
+  log.scrollTop = log.scrollHeight;
+};
+
+// ---------- أدوات الفيديو ----------
+const tools = $('#tools');
+function openTools() { tools.classList.remove('hidden'); }
+function closeTools() { tools.classList.add('hidden'); }
+$('#tools-close').onclick = closeTools;
+$('#tools-btn').onclick = openTools;
+tools.addEventListener('click', e => { if (e.target === tools) closeTools(); });
+function loadVideo(file) {
+  ['#trim-file', '#vert-file', '#subs-video', '#merge-files'].forEach(sel => {
+    const inp = $(sel);
+    if (!inp) return;
+    try {
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      inp.files = dt.files;
+      inp.dispatchEvent(new Event('change', { bubbles: true }));
+    } catch (err) {}
+  });
+}
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('hidden', t.id !== 'tab-' + b.dataset.tab));
+});
+
+// ---------- التثبيت ----------
+let deferredInstall = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; });
+const isStandalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+
+// ---------- أفعال الشيت ----------
+document.querySelectorAll('#sheet [data-act]').forEach(b => b.onclick = async () => {
+  const a = b.dataset.act;
+  if (a === 'image') { $('#img-input').click(); }
+  else if (a === 'video') { $('#vid-input').click(); }
+  else if (a === 'tools') { closeSheet(); openTools(); }
+  else if (a === 'install') {
+    if (isStandalone) { closeSheet(); addMsg('bot', 'التطبيق متثبت على جهازك خلاص.'); return; }
+    if (deferredInstall) { closeSheet(); deferredInstall.prompt(); deferredInstall = null; return; }
+    closeSheet();
+    addMsg('bot', 'أندرويد (كروم): افتح القائمة (الثلاث نقط فوق) واختار «إضافة إلى الشاشة الرئيسية».\nآيفون (سفاري): زرار المشاركة، وبعدين «إضافة إلى الشاشة الرئيسية».');
+  }
+});
+
 $('#merge-files').onchange = e => {
   $('#merge-list').innerHTML = '';
   [...e.target.files].forEach(f => { const li = document.createElement('li'); li.textContent = f.name; $('#merge-list').appendChild(li); });
@@ -154,33 +274,6 @@ document.querySelectorAll('.run').forEach(btn => btn.onclick = async () => {
   } finally { all.forEach(b => b.disabled = false); }
 });
 
-// ---- تثبيت التطبيق على الموبايل ----
-const installCard = $('#install-card');
-const installBtn = $('#install-btn');
-const isStandalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
-if (installCard) {
-  if (isStandalone || localStorage.getItem('adan_install_hide')) installCard.classList.add('hidden');
-  const close = $('#install-close');
-  if (close) close.onclick = () => { installCard.classList.add('hidden'); localStorage.setItem('adan_install_hide', '1'); };
-}
-let deferredInstall = null;
-window.addEventListener('beforeinstallprompt', e => {
-  e.preventDefault();
-  deferredInstall = e;
-  if (installBtn) installBtn.classList.remove('hidden');
-});
-if (installBtn) installBtn.onclick = async () => {
-  if (!deferredInstall) return;
-  installBtn.disabled = true;
-  try { deferredInstall.prompt(); await deferredInstall.userChoice; } catch (err) {}
-  deferredInstall = null;
-  installBtn.classList.add('hidden');
-  installBtn.disabled = false;
-};
-window.addEventListener('appinstalled', () => {
-  if (installCard) installCard.classList.add('hidden');
-  localStorage.setItem('adan_install_hide', '1');
-});
 
 // ---- service worker ----
 if ('serviceWorker' in navigator) {

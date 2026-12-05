@@ -1,4 +1,4 @@
-const CACHE = 'aden-shell-v3';
+const CACHE = 'aden-shell-v4';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'manifest.json',
   'icons/icon-192.png', 'icons/icon-512.png', 'fonts/naskh-bold.ttf',
   'vendor/ffmpeg.js', 'vendor/util.js'];

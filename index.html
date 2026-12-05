@@ -2,109 +2,117 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Aden Ai | أدوات الفيديو</title>
-<meta property="og:title" content="Aden Ai">
-<meta property="og:description" content="أدوات الفيديو">
-<link rel="stylesheet" href="style.css">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Aden Ai</title>
+<meta name="description" content="Aden Ai">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0a0a0a">
-<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="theme-color" content="#0B1220">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Aden Ai">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
+
 <header class="top">
-  <div class="brand"><span class="logo">A</span><b>Aden Ai</b></div>
-  <button id="logout" class="ghost hidden">خروج</button>
+  <div class="brand"><img class="logo" src="icons/icon-192.png" alt="Aden Ai"><b>Aden Ai</b></div>
+  <button id="tools-btn" class="ghost" type="button">أدوات</button>
 </header>
 
-<main id="gate" class="card center">
-  <h1>أدوات الفيديو</h1>
-  <p class="muted">النسخة الأولى. الدخول بكود دعوة.</p>
-  <input id="code" placeholder="كود الدعوة" autocomplete="off" dir="ltr">
-  <p class="note gate-note">العدّاد بيتصفّر كل يوم 12 بالليل بتوقيت مصر.</p>
-  <button id="enter" class="gold">دخول</button>
-  <p id="gate-err" class="err"></p>
-</main>
-
-<main id="app" class="hidden">
-  <p class="note">كل الشغل بيحصل جوه المتصفح بتاعك. الفيديو ما بيترفعش لأي مكان. أول عملية بتحمّل المحرك (حوالي 30 ميجا) وبتاخد شوية وقت.</p>
-  <nav class="tabs">
-    <button data-tab="trim" class="on">قص</button>
-    <button data-tab="vertical">عمودي 9:16</button>
-    <button data-tab="merge">دمج</button>
-    <button data-tab="subs">ترجمة</button>
-    <button data-tab="chat">شات</button>
-  </nav>
-
-  <section class="card installbar" id="install-card">
-    <button id="install-close" aria-label="قفل">×</button>
-    <b class="installtitle">ثبّت Aden Ai على الموبايل</b>
-    <p class="note">أندرويد (كروم): افتح القائمة (الثلاث نقط فوق) واختار «إضافة إلى الشاشة الرئيسية».</p>
-    <p class="note">آيفون (سفاري): زرار المشاركة، وبعدين «إضافة إلى الشاشة الرئيسية».</p>
-    <button id="install-btn" class="gold hidden">ثبّت الآن</button>
-  </section>
-
-  <section id="tab-trim" class="card tab">
-    <h2>قص مقطع</h2>
-    <label>الفيديو <input type="file" id="trim-file" accept="video/*"></label>
-    <div class="row">
-      <label>من (ثواني) <input type="number" id="trim-start" min="0" step="0.1" value="0" dir="ltr"></label>
-      <label>إلى (ثواني) <input type="number" id="trim-end" min="0" step="0.1" value="5" dir="ltr"></label>
-    </div>
-    <button class="gold run" data-run="trim">قص وصدّر</button>
-  </section>
-
-  <section id="tab-vertical" class="card tab hidden">
-    <h2>نسخة عمودية للشورتس (1080×1920)</h2>
-    <label>الفيديو <input type="file" id="vert-file" accept="video/*"></label>
-    <label>الخلفية
-      <select id="vert-bg"><option value="black">أسود</option><option value="blur">فيديو مموّه</option></select>
-    </label>
-    <button class="gold run" data-run="vertical">حوّل وصدّر</button>
-  </section>
-
-  <section id="tab-merge" class="card tab hidden">
-    <h2>دمج مقاطع</h2>
-    <label>المقاطع بالترتيب (اختار أكتر من واحد) <input type="file" id="merge-files" accept="video/*" multiple></label>
-    <ol id="merge-list" class="muted"></ol>
-    <p class="muted">المقاطع بتتوحد على 1280×720 وبعدين بتتدمج.</p>
-    <button class="gold run" data-run="merge">ادمج وصدّر</button>
-  </section>
-
-  <section id="tab-subs" class="card tab hidden">
-    <h2>حرق ترجمة SRT</h2>
-    <label>الفيديو <input type="file" id="subs-video" accept="video/*"></label>
-    <label>ملف الترجمة (.srt) <input type="file" id="subs-file" accept=".srt,text/plain"></label>
-    <label>حجم الخط <input type="number" id="subs-size" value="22" min="10" max="60" dir="ltr"></label>
-    <button class="gold run" data-run="subs">احرق الترجمة وصدّر</button>
-  </section>
-
-  <section id="tab-chat" class="card tab hidden">
-    <h2>شات</h2>
-    <p class="note">الشات مجاني ومحدود: كل كود ليه عدد رسايل في اليوم، وفيه سقف كلي للخدمة. لو الرد اتأخر أو قال إن الشغل زحمة، استنى دقيقة وجرّب تاني. الرد بيتبعت لموديل Gemini من جوجل، فما تكتبش حاجة سرية.</p>
+<main id="app" class="app">
+  <section class="chatwrap">
     <div id="chat-log" class="chatlog"></div>
-    <div class="chatrow">
-      <textarea id="chat-in" rows="2" placeholder="اكتب سؤالك هنا"></textarea>
-      <button id="chat-send" class="gold">ابعت</button>
-    </div>
+    <p class="hint">العدّاد بيتصفّر كل يوم 12 بالليل بتوقيت مصر.</p>
   </section>
 
-  <section class="card" id="video-status">
-    <div class="bar"><div id="bar-in"></div></div>
-    <p id="status" class="muted">جاهز.</p>
-    <div id="result" class="hidden">
-      <video id="out-video" controls playsinline></video>
-      <p id="out-info" class="muted" dir="ltr"></p>
-      <a id="out-dl" class="gold btn" download>تحميل الملف</a>
-    </div>
-  </section>
+  <form id="composer" class="composer" autocomplete="off">
+    <button type="button" id="attach-btn" class="round" aria-label="مرفقات">+</button>
+    <textarea id="chat-in" rows="1" placeholder="اكتب رسالتك…"></textarea>
+    <button type="submit" id="chat-send" class="send" aria-label="إرسال">إرسال</button>
+  </form>
 </main>
+
+<div id="sheet" class="sheet hidden">
+  <div class="sheet-card">
+    <div class="sheet-head"><b>إيه اللي عايز تعمله؟</b><button id="sheet-close" class="x" type="button" aria-label="قفل">×</button></div>
+    <div class="sheet-grid">
+      <button type="button" data-act="image"><span>صورة</span><small>ابعت صورة للموديل</small></button>
+      <button type="button" data-act="video"><span>فيديو</span><small>معاينة وأدوات</small></button>
+      <button type="button" data-act="tools"><span>أدوات الفيديو</span><small>قص، عمودي، دمج، ترجمة</small></button>
+      <button type="button" data-act="install"><span>ثبّت التطبيق</span><small>على الشاشة الرئيسية</small></button>
+    </div>
+  </div>
+</div>
+
+<div id="tools" class="panel hidden">
+  <div class="panel-card">
+    <div class="panel-head"><b>أدوات الفيديو</b><button id="tools-close" class="x" type="button" aria-label="قفل">×</button></div>
+
+    <nav class="tabs">
+      <button data-tab="trim" class="on" type="button">قص</button>
+      <button data-tab="vertical" type="button">عمودي</button>
+      <button data-tab="merge" type="button">دمج</button>
+      <button data-tab="subs" type="button">ترجمة</button>
+    </nav>
+
+    <section id="tab-trim" class="card tab">
+      <h2>قص مقطع</h2>
+      <label>الفيديو <input type="file" id="trim-file" accept="video/*"></label>
+      <div class="row">
+        <label>من (ثواني) <input type="number" id="trim-start" min="0" step="0.1" value="0" dir="ltr"></label>
+        <label>إلى (ثواني) <input type="number" id="trim-end" min="0" step="0.1" value="5" dir="ltr"></label>
+      </div>
+      <button class="gold run" data-run="trim" type="button">قص وصدّر</button>
+    </section>
+
+    <section id="tab-vertical" class="card tab hidden">
+      <h2>نسخة عمودية 1080×1920</h2>
+      <label>الفيديو <input type="file" id="vert-file" accept="video/*"></label>
+      <label>الخلفية
+        <select id="vert-bg"><option value="black">أسود</option><option value="blur">فيديو مموّه</option></select>
+      </label>
+      <button class="gold run" data-run="vertical" type="button">حوّل وصدّر</button>
+    </section>
+
+    <section id="tab-merge" class="card tab hidden">
+      <h2>دمج مقاطع</h2>
+      <label>المقاطع بالترتيب <input type="file" id="merge-files" accept="video/*" multiple></label>
+      <ol id="merge-list" class="muted"></ol>
+      <p class="muted">المقاطع بتتوحد على 1280×720 وبعدين بتتدمج.</p>
+      <button class="gold run" data-run="merge" type="button">ادمج وصدّر</button>
+    </section>
+
+    <section id="tab-subs" class="card tab hidden">
+      <h2>حرق ترجمة SRT</h2>
+      <label>الفيديو <input type="file" id="subs-video" accept="video/*"></label>
+      <label>ملف الترجمة (.srt) <input type="file" id="subs-file" accept=".srt,text/plain"></label>
+      <label>حجم الخط <input type="number" id="subs-size" value="22" min="10" max="60" dir="ltr"></label>
+      <button class="gold run" data-run="subs" type="button">احرق الترجمة وصدّر</button>
+    </section>
+
+    <section class="card" id="video-status">
+      <div class="bar"><div id="bar-in"></div></div>
+      <p id="status" class="muted">جاهز.</p>
+      <div id="result" class="hidden">
+        <video id="out-video" controls playsinline></video>
+        <p id="out-info" class="muted" dir="ltr"></p>
+        <a id="out-dl" class="gold btn" download>تحميل الملف</a>
+      </div>
+    </section>
+  </div>
+</div>
+
+<input type="file" id="img-input" accept="image/*" class="hidden">
+<input type="file" id="vid-input" accept="video/*" class="hidden">
 
 <footer class="foot">made by Ibrahim eldeeb</footer>
+
 <script src="vendor/ffmpeg.js"></script>
 <script src="vendor/util.js"></script>
 <script src="app.js"></script>
