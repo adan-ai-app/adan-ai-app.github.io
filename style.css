@@ -47,9 +47,10 @@ textarea{display:block;width:100%;padding:10px;border-radius:10px;border:1px sol
 .chatrow textarea:focus{outline:none;box-shadow:0 0 0 3px rgba(212,175,55,.35)}
 .chatrow .gold{min-height:56px}
 @media(max-width:430px){.top{padding:10px 12px}.brand{font-size:18px}.logo{width:30px;height:30px}main{padding:8px 12px}.card{padding:12px;margin:10px 0}.note{font-size:12.5px;line-height:1.45;margin:6px 0 8px}.tabs{gap:4px;margin:6px 0}.tabs button{font-size:13px;padding:9px 0}h2{font-size:17px;margin:0 0 6px}.chatlog{gap:6px;margin:6px 0;max-height:50vh}}
-.installbar{position:relative;border-color:#d4af37;padding:12px 14px}
-.installtitle{display:block;color:#d4af37;font-size:17px;margin:0 0 4px;padding-left:24px}
-.installbar .note{margin:2px 0;font-size:13px;line-height:1.5}
-#install-close{position:absolute;top:4px;left:6px;background:none;border:0;color:#8a7430;font-size:20px;line-height:1;padding:4px 8px;cursor:pointer}
-.installbar .gold{margin-top:8px}
-@media(max-width:430px){.installbar .note{font-size:12px}.installtitle{font-size:15px}}
+.installbar{position:relative;border-color:#d4af37;padding:14px 16px 12px}
+.installtitle{display:block;color:#d4af37;font-size:16px;margin:0 0 6px;padding-left:30px}
+.installbar .note{margin:3px 0;font-size:13px;line-height:1.55}
+#install-close{position:absolute;top:2px;left:2px;width:32px;height:32px;background:none;border:0;color:#8a7430;font-size:19px;line-height:1;padding:0;cursor:pointer}
+#install-close:hover{color:#d4af37}
+.installbar .gold{margin-top:10px}
+@media(max-width:430px){.installbar{padding:12px 14px 10px}.installbar .note{font-size:12.5px;line-height:1.5}.installtitle{font-size:15px}}
