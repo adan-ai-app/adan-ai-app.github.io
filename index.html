@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Adan AI | أدوات الفيديو</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">A</span><b>Adan AI</b></div>
+  <button id="logout" class="ghost hidden">خروج</button>
+</header>
+
+<main id="gate" class="card center">
+  <h1>أدوات الفيديو</h1>
+  <p class="muted">النسخة الأولى. الدخول بكود دعوة.</p>
+  <input id="code" placeholder="كود الدعوة" autocomplete="off" dir="ltr">
+  <button id="enter" class="gold">دخول</button>
+  <p id="gate-err" class="err"></p>
+</main>
+
+<main id="app" class="hidden">
+  <p class="note">كل الشغل بيحصل جوه المتصفح بتاعك. الفيديو ما بيترفعش لأي مكان. أول عملية بتحمّل المحرك (حوالي 30 ميجا) وبتاخد شوية وقت.</p>
+  <nav class="tabs">
+    <button data-tab="trim" class="on">قص</button>
+    <button data-tab="vertical">عمودي 9:16</button>
+    <button data-tab="merge">دمج</button>
+    <button data-tab="subs">ترجمة</button>
+  </nav>
+
+  <section id="tab-trim" class="card tab">
+    <h2>قص مقطع</h2>
+    <label>الفيديو <input type="file" id="trim-file" accept="video/*"></label>
+    <div class="row">
+      <label>من (ثواني) <input type="number" id="trim-start" min="0" step="0.1" value="0" dir="ltr"></label>
+      <label>إلى (ثواني) <input type="number" id="trim-end" min="0" step="0.1" value="5" dir="ltr"></label>
+    </div>
+    <button class="gold run" data-run="trim">قص وصدّر</button>
+  </section>
+
+  <section id="tab-vertical" class="card tab hidden">
+    <h2>نسخة عمودية للشورتس (1080×1920)</h2>
+    <label>الفيديو <input type="file" id="vert-file" accept="video/*"></label>
+    <label>الخلفية
+      <select id="vert-bg"><option value="black">أسود</option><option value="blur">فيديو مموّه</option></select>
+    </label>
+    <button class="gold run" data-run="vertical">حوّل وصدّر</button>
+  </section>
+
+  <section id="tab-merge" class="card tab hidden">
+    <h2>دمج مقاطع</h2>
+    <label>المقاطع بالترتيب (اختار أكتر من واحد) <input type="file" id="merge-files" accept="video/*" multiple></label>
+    <ol id="merge-list" class="muted"></ol>
+    <p class="muted">المقاطع بتتوحد على 1280×720 وبعدين بتتدمج.</p>
+    <button class="gold run" data-run="merge">ادمج وصدّر</button>
+  </section>
+
+  <section id="tab-subs" class="card tab hidden">
+    <h2>حرق ترجمة SRT</h2>
+    <label>الفيديو <input type="file" id="subs-video" accept="video/*"></label>
+    <label>ملف الترجمة (.srt) <input type="file" id="subs-file" accept=".srt,text/plain"></label>
+    <label>حجم الخط <input type="number" id="subs-size" value="22" min="10" max="60" dir="ltr"></label>
+    <button class="gold run" data-run="subs">احرق الترجمة وصدّر</button>
+  </section>
+
+  <section class="card">
+    <div class="bar"><div id="bar-in"></div></div>
+    <p id="status" class="muted">جاهز.</p>
+    <div id="result" class="hidden">
+      <video id="out-video" controls playsinline></video>
+      <p id="out-info" class="muted" dir="ltr"></p>
+      <a id="out-dl" class="gold btn" download>تحميل الملف</a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">made by Ibrahim eldeeb</footer>
+<script src="vendor/ffmpeg.js"></script>
+<script src="vendor/util.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
