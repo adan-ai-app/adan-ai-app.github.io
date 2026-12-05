@@ -107,7 +107,7 @@ document.querySelectorAll('.run').forEach(btn => btn.onclick = async () => {
     const v = $('#out-video'); v.src = url;
     await new Promise(r => { v.onloadedmetadata = r; setTimeout(r, 3000); });
     $('#out-info').textContent = `${v.videoWidth}x${v.videoHeight} | ${v.duration.toFixed(2)}s | ${(data.length / 1048576).toFixed(2)} MB | mp4`;
-    $('#out-dl').href = url; $('#out-dl').download = `adan-${kind}.mp4`;
+    $('#out-dl').href = url; $('#out-dl').download = `aden-${kind}.mp4`;
     $('#result').classList.remove('hidden'); setBar(1); setStatus('خلص.');
   } catch (e) {
     setStatus('حصلت مشكلة: ' + (typeof e === 'string' ? e : (e && e.message) || 'غير معروفة'));
