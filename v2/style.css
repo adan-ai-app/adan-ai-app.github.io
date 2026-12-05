@@ -100,3 +100,9 @@ input.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:h
 .foot .ver{opacity:.55;font-size:11px;direction:ltr;display:inline-block;margin-inline-start:6px}
 
 .ghost.install{border-color:rgba(34,184,242,.45);color:#bfe9ff;background:rgba(34,184,242,.10)}
+
+.genload{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:14px}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid rgba(34,184,242,.25);border-top-color:var(--cyan);animation:sp .8s linear infinite;display:inline-block;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.msg .genimg{display:block;width:100%;max-width:320px;border-radius:14px}
+.dlbtn{display:inline-block;margin-top:10px;background:linear-gradient(135deg,var(--cyan),var(--blue));color:#04121d;font-weight:700;font-size:13.5px;border-radius:999px;padding:9px 16px;text-decoration:none}

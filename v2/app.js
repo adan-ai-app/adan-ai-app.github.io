@@ -35,10 +35,83 @@ function errText(j) {
   if (j.error === 'big') return 'الصورة كبيرة. جرّب صورة أصغر.';
   return 'حصلت مشكلة. جرّب تاني.';
 }
+// ---------- مزوّد توليد الصور (مكان واحد: بدّل المزوّد من هنا وبس) ----------
+const IMAGE_PROVIDER = {
+  id: 'pollinations',
+  name: 'Pollinations',
+  minGapSec: 45,
+  buildUrl(prompt, seed) {
+    return 'https://image.pollinations.ai/prompt/' + encodeURIComponent(prompt) +
+      '?width=768&height=768&seed=' + seed + '&nologo=true';
+  },
+  async generate(prompt) {
+    const seed = Math.floor(Math.random() * 1000000);
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 60000);
+    try {
+      const r = await fetch(this.buildUrl(prompt, seed), { signal: ctrl.signal, cache: 'no-store' });
+      if (!r.ok) {
+        const err = new Error('imgfail');
+        err.status = r.status;
+        err.retry = parseInt(r.headers.get('Retry-After') || '0', 10);
+        throw err;
+      }
+      return await r.blob();
+    } finally { clearTimeout(timer); }
+  }
+};
+
+function isImageRequest(t) {
+  const s = String(t).toLowerCase();
+  const verb = /(ارسم|ارسمل[يى]|اعمل|اعمل[يى]|صمم|صممل[يى]|ولّد|ولّدل[يى]|عايز|عاوز|محتاج|ممكن|generate|draw|create|make)/.test(s);
+  const noun = /(صور|صوره|صورة|لوجو|شعار|بوستر|بانر|ايقون|أيقون|غلاف|image|picture|logo|poster|icon|banner)/.test(s);
+  const aboutUploaded = /(الصورة دي|الصورة دى|في الصورة|ف الصورة|اللي في الصورة|المرفقة)/.test(s);
+  return verb && noun && !aboutUploaded;
+}
+
+function imgErrText(e) {
+  if (e && e.status === 402) {
+    const s = (e.retry && e.retry > 0) ? e.retry : IMAGE_PROVIDER.minGapSec;
+    return 'الخدمة المجانية بتسمح بصورة واحدة كل 45 ثانية. استنى ' + s + ' ثانية وجرّب تاني.';
+  }
+  if (e && e.name === 'AbortError') return 'توليد الصورة خد وقت أطول من المتوقع. جرّب تاني.';
+  return 'مش قادر أولّد الصورة دلوقتي. جرّب تاني بعد شوية.';
+}
+
+async function sendImagePrompt(t) {
+  const ta = $('#chat-in');
+  addMsg('user', t);
+  chatHist.push({ role: 'user', text: t });
+  ta.value = ''; grow();
+  const box = addMsg('bot');
+  box.innerHTML = '<div class="genload"><span class="spin"></span> بجهّز الصورة…</div>';
+  $('#chat-send').disabled = true;
+  try {
+    const blob = await IMAGE_PROVIDER.generate(t);
+    const url = URL.createObjectURL(blob);
+    box.innerHTML = '';
+    const im = document.createElement('img');
+    im.className = 'genimg'; im.src = url; im.alt = t;
+    const a = document.createElement('a');
+    a.className = 'dlbtn'; a.href = url; a.download = 'aden-ai-' + Date.now() + '.jpg';
+    a.textContent = 'تحميل الصورة';
+    box.appendChild(im);
+    box.appendChild(a);
+    chatHist.push({ role: 'model', text: 'الصورة جاهزة.' });
+  } catch (e) {
+    chatHist.pop();
+    box.className = 'msg bot bad';
+    box.textContent = imgErrText(e);
+  }
+  $('#chat-send').disabled = false;
+  log.scrollTop = log.scrollHeight;
+}
+
 async function sendChat(text, image) {
   if ($('#chat-send').disabled) return;
   const t = (text || '').trim();
   if (!t && !image) return;
+  if (!image && isImageRequest(t)) return sendImagePrompt(t);
   const bubble = addMsg('user', t);
   const entry = { role: 'user', text: t };
   if (image) {
