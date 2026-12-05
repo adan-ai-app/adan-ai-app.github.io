@@ -29,6 +29,7 @@
     <button data-tab="vertical">عمودي 9:16</button>
     <button data-tab="merge">دمج</button>
     <button data-tab="subs">ترجمة</button>
+    <button data-tab="chat">شات</button>
   </nav>
 
   <section id="tab-trim" class="card tab">
@@ -66,7 +67,17 @@
     <button class="gold run" data-run="subs">احرق الترجمة وصدّر</button>
   </section>
 
-  <section class="card">
+  <section id="tab-chat" class="card tab hidden">
+    <h2>شات</h2>
+    <p class="note">الشات مجاني ومحدود: فيه حد لعدد الرسايل في الدقيقة وفي اليوم. لو الرد اتأخر أو قال إن الشغل زحمة، استنى دقيقة وجرّب تاني. الرد بيتبعت لموديل Gemini من جوجل، فما تكتبش حاجة سرية.</p>
+    <div id="chat-log" class="chatlog"></div>
+    <div class="chatrow">
+      <textarea id="chat-in" rows="2" placeholder="اكتب سؤالك هنا"></textarea>
+      <button id="chat-send" class="gold">ابعت</button>
+    </div>
+  </section>
+
+  <section class="card" id="video-status">
     <div class="bar"><div id="bar-in"></div></div>
     <p id="status" class="muted">جاهز.</p>
     <div id="result" class="hidden">

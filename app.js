@@ -14,7 +14,29 @@ $('#logout').onclick = () => { sessionStorage.removeItem('adan_ok'); location.re
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('hidden', t.id !== 'tab-' + b.dataset.tab));
+  $('#video-status').classList.toggle('hidden', b.dataset.tab === 'chat');
 });
+
+const CHAT_URL = 'https://script.google.com/macros/s/AKfycbwJL47PynuP63GAlnBoMxd2bMqZD070L074k-ZgXKgaIdVlriKF8OdTbOR0ZbGl9xSK/exec';
+const chatHist = [];
+const addMsg = (cls, text) => { const d = document.createElement('div'); d.className = 'msg ' + cls; d.textContent = text; $('#chat-log').appendChild(d); $('#chat-log').scrollTop = 1e9; return d; };
+async function sendChat() {
+  const t = $('#chat-in').value.trim();
+  if (!t || $('#chat-send').disabled) return;
+  $('#chat-in').value = '';
+  addMsg('user', t); chatHist.push({ role: 'user', text: t });
+  const wait = addMsg('bot', '...');
+  $('#chat-send').disabled = true;
+  try {
+    const r = await fetch(CHAT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ messages: chatHist.slice(-12) }) });
+    const j = await r.json();
+    if (j.text) { wait.textContent = j.text; chatHist.push({ role: 'model', text: j.text }); }
+    else { chatHist.pop(); wait.className = 'msg bot err'; wait.textContent = j.error === 'limit' ? 'الحد اليومي خلص. جرّب بكرة.' : (j.code === 429 || j.code === 503) ? 'الشغل زحمة دلوقتي. استنى دقيقة وجرّب تاني.' : 'حصلت مشكلة. جرّب تاني.'; }
+  } catch (e) { chatHist.pop(); wait.className = 'msg bot err'; wait.textContent = 'مفيش اتصال بالخدمة. جرّب تاني.'; }
+  $('#chat-send').disabled = false;
+}
+$('#chat-send').onclick = sendChat;
+$('#chat-in').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); } });
 $('#merge-files').onchange = e => {
   $('#merge-list').innerHTML = '';
   [...e.target.files].forEach(f => { const li = document.createElement('li'); li.textContent = f.name; $('#merge-list').appendChild(li); });

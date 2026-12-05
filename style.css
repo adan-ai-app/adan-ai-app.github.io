@@ -20,7 +20,7 @@ button{font:inherit;cursor:pointer}
 .gold,.btn{display:block;width:100%;margin-top:12px;padding:12px;border:0;border-radius:11px;background:#d4af37;color:#000;font-weight:700;text-align:center;text-decoration:none}
 .gold:disabled{opacity:.5}
 .ghost{background:none;border:1px solid #3a3118;color:#d4af37;border-radius:9px;padding:6px 12px}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}
 .tabs button{padding:9px 2px;border-radius:10px;border:1px solid #3a3118;background:#100e0b;color:#cfc7ad;font-size:15px}
 .tabs button.on{background:#d4af37;color:#000;border-color:#d4af37}
 .bar{height:8px;background:#221d10;border-radius:6px;overflow:hidden}
@@ -29,3 +29,14 @@ video{width:100%;max-height:60vh;background:#000;border-radius:10px;margin-top:1
 .hidden{display:none!important}
 .foot{text-align:center;font-size:11px;color:#8a7430;padding:18px 0}
 #gate{margin:12vh auto 0;flex:none}
+
+textarea{display:block;width:100%;padding:10px;border-radius:10px;border:1px solid #3a3118;background:#0d0c0a;color:#f1ead6;font:inherit;resize:vertical}
+.chatlog{display:flex;flex-direction:column;gap:8px;max-height:55vh;min-height:120px;overflow-y:auto;margin:8px 0;padding:4px}
+.msg{padding:9px 12px;border-radius:12px;max-width:88%;white-space:pre-wrap;word-wrap:break-word;line-height:1.6}
+.msg.user{align-self:flex-start;background:#d4af37;color:#000}
+.msg.bot{align-self:flex-end;background:#1c1810;border:1px solid #2e2716}
+.msg.err{color:#ff9d8f}
+.chatrow{display:flex;gap:8px;align-items:stretch}
+.chatrow textarea{flex:1;margin:0}
+.chatrow .gold{width:84px;margin:0;padding:8px}
+@media(max-width:380px){.tabs button{font-size:13px}}
